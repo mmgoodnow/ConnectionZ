@@ -38,16 +38,16 @@ struct ContentView: View {
 
 		do {
 			print("Fetching puzzle \(date)")
-			let gameData = try await ConnectionsApi.fetchBy(date: date)
+			let gameData = try await ConnectionsAPI.fetch(for: date)
 			try Task.checkCancellation()
 			// Keep the saved puzzle until a replacement has downloaded successfully.
 			if let existingGame = persistedGames.by(date: date) {
 				guard forceRedownload else { return }
 				modelContext.delete(existingGame)
 			}
-			modelContext.insert(Game(from: gameData, on: date))
+			modelContext.insert(Game(from: gameData))
 			try modelContext.save()
-		} catch is CancellationError {
+		} catch where Task.isCancelled {
 			// Selecting another date cancels the previous detail's download.
 		} catch {
 			downloadError = error.localizedDescription

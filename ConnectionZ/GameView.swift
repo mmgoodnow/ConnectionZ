@@ -256,9 +256,9 @@ struct GameView: View {
   }
 }
 
+#if DEBUG
 #Preview {
-  let gameData = GameData(json: "{\"id\":151,\"groups\":{\"DOCTORS’ ORDERS\":{\"level\":0,\"members\":[\"DIET\",\"EXERCISE\",\"FRESH AIR\",\"SLEEP\"]},\"EMAIL ACTIONS\":{\"level\":1,\"members\":[\"COMPOSE\",\"FORWARD\",\"REPLY ALL\",\"SEND\"]},\"PODCASTS\":{\"level\":2,\"members\":[\"RADIOLAB\",\"SERIAL\",\"UP FIRST\",\"WTF\"]},\"___ COMEDY\":{\"level\":3,\"members\":[\"BLACK\",\"DIVINE\",\"PROP\",\"SKETCH\"]}},\"startingGroups\":[[\"COMPOSE\",\"DIVINE\",\"EXERCISE\",\"SEND\"],[\"FRESH AIR\",\"FORWARD\",\"SERIAL\",\"SKETCH\"],[\"WTF\",\"PROP\",\"UP FIRST\",\"DIET\"],[\"BLACK\",\"RADIOLAB\",\"SLEEP\",\"REPLY ALL\"]]}")
-  let game = Game(from: gameData, on: "2023-09-09")
+  let game = Game(from: .preview)
 //  game.guess(words: Set(["RADIOLAB", "UP FIRST", "WTF", "FORWARD"]))
 //  game.guess(words: Set(["RADIOLAB", "UP FIRST", "WTF", "REPLY ALL"]))
 //  game.guess(words: Set(["RADIOLAB", "UP FIRST", "WTF", "SERIAL"]))
@@ -267,3 +267,4 @@ struct GameView: View {
 //  game.guess(words: Set(["EXERCISE", "FRESH AIR", "DIET", "SLEEP"]))
   return GameView(game: game).frame(width: 300, height: 600)
 }
+#endif

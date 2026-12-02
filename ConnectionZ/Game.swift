@@ -61,14 +61,11 @@ enum GuessResult {
 		self.groups = groups
 	}
 	
-	convenience init(from gameData: GameData, on date: String) {
-		let words = gameData.processedStartingGroups.flatMap {$0}
-		let groups = gameData.processedGroups.map { (groupName, groupData) in
-			return Group(name: groupName, level: groupData.level, words: Set(groupData.members))
-		}
-		self.init(id: gameData.id, date: date, words: words, groups: groups)
+	convenience init(from gameData: GameData) {
+		self.init(id: gameData.id, date: gameData.printDate,
+				  words: gameData.words, groups: gameData.groups)
 	}
-	
+
 	func reset() -> Void {
 		self.guesses.removeAll()
 		self.words = self.groups.flatMap { $0.words }.shuffled()

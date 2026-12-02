@@ -39,9 +39,9 @@ final class ConnectionZTests: XCTestCase {
       for date in ["2026-12-01", "2026-11-30", "2024-03-10"] {
         let session = session(body: try puzzle(date: date))
         defer { session.invalidateAndCancel() }
-        let game = try await ConnectionsApi.fetchBy(date: date, session: session)
-        XCTAssertEqual(game.print_date, date)
-        XCTAssertEqual(game.processedStartingGroups.flatMap { $0 }.count, 16)
+        let game = try await ConnectionsAPI.fetch(for: date, session: session)
+        XCTAssertEqual(game.printDate, date)
+        XCTAssertEqual(game.words.count, 16)
         XCTAssertEqual(PuzzleURLProtocol.requestedURL?.path, "/svc/connections/v2/\(date).json")
       }
     }
@@ -50,21 +50,71 @@ final class ConnectionZTests: XCTestCase {
       let session = session(status: 403, body: Data("Access denied".utf8))
       defer { session.invalidateAndCancel() }
       do {
-        _ = try await ConnectionsApi.fetchBy(date: "2026-11-30", session: session)
+        _ = try await ConnectionsAPI.fetch(for: "2026-11-30", session: session)
         XCTFail("Expected HTTP error")
-      } catch ConnectionsApi.FetchError.httpStatus(let status) {
+      } catch ConnectionsAPI.FetchError.httpStatus(let status) {
         XCTAssertEqual(status, 403)
       }
     }
 
+    func testPreservesCardOrderDifficultyAndImageText() async throws {
+      var object = try XCTUnwrap(JSONSerialization.jsonObject(with: puzzle(date: "2026-11-30")) as? [String: Any])
+      var categories = try XCTUnwrap(object["categories"] as? [[String: Any]])
+      for index in categories.indices {
+        var cards = try XCTUnwrap(categories[index]["cards"] as? [[String: Any]])
+        // Category order is difficulty; card positions independently determine the board.
+        for cardIndex in cards.indices {
+          let position = try XCTUnwrap(cards[cardIndex]["position"] as? Int)
+          cards[cardIndex]["position"] = 15 - position
+        }
+        if index == 0 {
+          cards[0]["image_alt_text"] = "IMAGE TILE"
+          cards[0]["content"] = nil
+        }
+        categories[index]["cards"] = cards
+      }
+      object["categories"] = categories
+      let session = session(body: try JSONSerialization.data(withJSONObject: object))
+      defer { session.invalidateAndCancel() }
+      let puzzle = try await ConnectionsAPI.fetch(for: "2026-11-30", session: session)
+      XCTAssertEqual(puzzle.words.first, "Word 15")
+      XCTAssertEqual(puzzle.words.last, "IMAGE TILE")
+      XCTAssertEqual(puzzle.groups.map(\.level), [0, 1, 2, 3])
+      XCTAssertTrue(puzzle.groups[0].words.contains("IMAGE TILE"))
+      let game = Game(from: puzzle)
+      XCTAssertEqual(game.date, puzzle.printDate)
+      XCTAssertEqual(game.words, puzzle.words)
+    }
+
+    func testRejectsDuplicatePositionsAndMissingText() async throws {
+      for invalidCard in [
+        ["position": 1, "content": "Word 0"] as [String: Any],
+        ["position": 0] as [String: Any],
+        ["position": 0, "content": "  "] as [String: Any]
+      ] {
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: puzzle(date: "2026-11-30")) as? [String: Any])
+        var categories = try XCTUnwrap(object["categories"] as? [[String: Any]])
+        var cards = try XCTUnwrap(categories[0]["cards"] as? [[String: Any]])
+        cards[0] = invalidCard
+        categories[0]["cards"] = cards
+        object["categories"] = categories
+        let session = session(body: try JSONSerialization.data(withJSONObject: object))
+        defer { session.invalidateAndCancel() }
+        do {
+          _ = try await ConnectionsAPI.fetch(for: "2026-11-30", session: session)
+          XCTFail("Expected invalid puzzle error")
+        } catch ConnectionsAPI.FetchError.invalidPuzzle {}
+      }
+    }
+
     func testRejectsWrongDateAndIncompletePuzzle() async throws {
-      for body in [try puzzle(date: "2026-12-01"), Data(#"{"id":1393,"print_date":"2026-11-30"}"#.utf8)] {
+      for body in [try puzzle(date: "2026-12-01"), Data(#"{"id":1393,"print_date":"2026-11-30"}"#.utf8), Data("Not JSON".utf8)] {
         let session = session(body: body)
         defer { session.invalidateAndCancel() }
         do {
-          _ = try await ConnectionsApi.fetchBy(date: "2026-11-30", session: session)
+          _ = try await ConnectionsAPI.fetch(for: "2026-11-30", session: session)
           XCTFail("Expected invalid puzzle error")
-        } catch ConnectionsApi.FetchError.invalidPuzzle {
+        } catch ConnectionsAPI.FetchError.invalidPuzzle {
           // A response must not be saved under the wrong date or create an empty game.
         }
       }

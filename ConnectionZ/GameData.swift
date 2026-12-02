@@ -7,91 +7,74 @@
 
 import Foundation
 
-struct GroupData: Codable {
-  let level: Int
-  let members: [String]
-}
+/// The NYT Connections v2 response. Saved games use the separate SwiftData `Game` model.
+struct GameData: Decodable {
+  struct Card: Decodable {
+    let position: Int
+    let content: String?
+    let imageAltText: String?
 
-struct Card: Codable {
-  let position: Int
-  let content: String?
-  let image_url: String?
-  let image_alt_text: String?
-}
+    var text: String { imageAltText ?? content ?? "" }
 
-struct CategoryData: Codable {
-  let title: String
-  let cards: [Card]
-}
+    enum CodingKeys: String, CodingKey {
+      case position, content
+      case imageAltText = "image_alt_text"
+    }
+  }
 
-struct GameData: Codable {
+  struct Category: Decodable {
+    let title: String
+    let cards: [Card]
+  }
+
   let id: Int
-  let print_date: String?
-  let editor: String?
-  let status: String?
-  
-  // v1 API format
-  let groups: Dictionary<String, GroupData>?
-  let startingGroups: [[String]]?
-  
-  // v2 API format
-  let categories: [CategoryData]?
-  
-  // Helper computed properties
-  var isImageBasedPuzzle: Bool {
-    return categories != nil
+  let printDate: String
+  let categories: [Category]
+
+  enum CodingKeys: String, CodingKey {
+    case id, categories
+    case printDate = "print_date"
   }
-  
-  // Convert v2 format to v1 format
-  var processedGroups: Dictionary<String, GroupData> {
-    if let groups = groups {
-      return groups
-    } else if let categories = categories {
-      var result = Dictionary<String, GroupData>()
-      for (index, category) in categories.enumerated() {
-        let members = category.cards.map { $0.image_alt_text ?? $0.content ?? "Unknown" }
-        result[category.title] = GroupData(level: index, members: members)
-      }
-      return result
+
+  var words: [String] {
+    categories.flatMap(\.cards).sorted { $0.position < $1.position }.map(\.text)
+  }
+
+  var groups: [Group] {
+    categories.enumerated().map { level, category in
+      Group(name: category.title, level: level, words: Set(category.cards.map(\.text)))
     }
-    return [:]
   }
-  
-  // Convert v2 format to v1 format
-  var processedStartingGroups: [[String]] {
-    if let startingGroups = startingGroups {
-      return startingGroups
-    } else if let categories = categories {
-      // Create a position-based array of all cards
-      var allCards = [Card]()
-      for category in categories {
-        allCards.append(contentsOf: category.cards)
-      }
-      
-      // Sort by position
-      allCards.sort { $0.position < $1.position }
-      
-      // Group into rows of 4
-      var result: [[String]] = []
-      for i in stride(from: 0, to: allCards.count, by: 4) {
-        let endIndex = min(i + 4, allCards.count)
-        let row = allCards[i..<endIndex].map { $0.image_alt_text ?? $0.content ?? "Unknown" }
-        result.append(Array(row))
-      }
-      
-      return result
-    }
-    return []
-  }
-  
-  func toJsonString() -> String {
-    let encoder = JSONEncoder()
-    encoder.outputFormatting = .prettyPrinted
-    let data = try! encoder.encode(self)
-    return String(data: data, encoding: .utf8)!
-  }
-  
-  init(json: String) {
-    self = try! JSONDecoder().decode(GameData.self, from: json.data(using: .utf8)!)
+
+  func isValid(for date: String) -> Bool {
+    let cards = categories.flatMap(\.cards)
+    return printDate == date
+      && categories.count == 4
+      && Set(categories.map(\.title)).count == 4
+      && categories.allSatisfy { !$0.title.isEmpty && $0.cards.count == 4 }
+      && cards.count == 16
+      && Set(cards.map(\.position)) == Set(0..<16)
+      && Set(cards.map(\.text)).count == 16
+      && cards.allSatisfy { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
   }
 }
+
+#if DEBUG
+extension GameData {
+  static let preview: GameData = {
+    let words = ["COMPOSE", "DIVINE", "EXERCISE", "SEND", "FRESH AIR", "FORWARD", "SERIAL", "SKETCH",
+                 "WTF", "PROP", "UP FIRST", "DIET", "BLACK", "RADIOLAB", "SLEEP", "REPLY ALL"]
+    let categories: [(String, [String])] = [
+      ("DOCTORS’ ORDERS", ["DIET", "EXERCISE", "FRESH AIR", "SLEEP"]),
+      ("EMAIL ACTIONS", ["COMPOSE", "FORWARD", "REPLY ALL", "SEND"]),
+      ("PODCASTS", ["RADIOLAB", "SERIAL", "UP FIRST", "WTF"]),
+      ("___ COMEDY", ["BLACK", "DIVINE", "PROP", "SKETCH"])
+    ]
+    return GameData(id: 151, printDate: "2023-09-09", categories: categories.map { title, members in
+      Category(title: title, cards: members.map { word in
+        Card(position: words.firstIndex(of: word)!, content: word, imageAltText: nil)
+      })
+    })
+  }()
+}
+#endif

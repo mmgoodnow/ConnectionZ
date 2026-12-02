@@ -14,7 +14,7 @@
 		512C382D2AFCA51F0072D104 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 512C382C2AFCA51F0072D104 /* Preview Assets.xcassets */; };
 		5136EE692B1EEF71004BFCAC /* Color.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5136EE682B1EEF71004BFCAC /* Color.swift */; };
 		514644D82B8BFF1D007523B8 /* Toast.swift in Sources */ = {isa = PBXBuildFile; fileRef = 514644D72B8BFF1D007523B8 /* Toast.swift */; };
-		5154EAC42AFEF65F007C24B2 /* ConnectionsApi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5154EAC32AFEF65F007C24B2 /* ConnectionsApi.swift */; };
+		5154EAC42AFEF65F007C24B2 /* ConnectionsAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5154EAC32AFEF65F007C24B2 /* ConnectionsAPI.swift */; };
 		5154EAC62AFF089E007C24B2 /* Game.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5154EAC52AFF089E007C24B2 /* Game.swift */; };
 		5154EAC82AFFECAD007C24B2 /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5154EAC72AFFECAD007C24B2 /* GameView.swift */; };
 		5154EACC2B00A63B007C24B2 /* DragAndDrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5154EACB2B00A63B007C24B2 /* DragAndDrop.swift */; };
@@ -48,7 +48,7 @@
 		512C382E2AFCA51F0072D104 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		5136EE682B1EEF71004BFCAC /* Color.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Color.swift; sourceTree = "<group>"; };
 		514644D72B8BFF1D007523B8 /* Toast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Toast.swift; sourceTree = "<group>"; };
-		5154EAC32AFEF65F007C24B2 /* ConnectionsApi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionsApi.swift; sourceTree = "<group>"; };
+		5154EAC32AFEF65F007C24B2 /* ConnectionsAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionsAPI.swift; sourceTree = "<group>"; };
 		5154EAC52AFF089E007C24B2 /* Game.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Game.swift; sourceTree = "<group>"; };
 		5154EAC72AFFECAD007C24B2 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
 		5154EACB2B00A63B007C24B2 /* DragAndDrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragAndDrop.swift; sourceTree = "<group>"; };
@@ -113,7 +113,7 @@
 				5154EACB2B00A63B007C24B2 /* DragAndDrop.swift */,
 				5154EAC52AFF089E007C24B2 /* Game.swift */,
 				51D1B2F12B0E8B4B0033BD25 /* GameData.swift */,
-				5154EAC32AFEF65F007C24B2 /* ConnectionsApi.swift */,
+				5154EAC32AFEF65F007C24B2 /* ConnectionsAPI.swift */,
 				51D1B2F32B0E8FE00033BD25 /* Dates.swift */,
 				511E55322B05DB7C003743F5 /* Clipboard.swift */,
 				5136EE682B1EEF71004BFCAC /* Color.swift */,
@@ -251,7 +251,7 @@
 				514644D82B8BFF1D007523B8 /* Toast.swift in Sources */,
 				51D1B2F82B0F04E40033BD25 /* GameGroupingView.swift in Sources */,
 				51D1B2F42B0E8FE00033BD25 /* Dates.swift in Sources */,
-				5154EAC42AFEF65F007C24B2 /* ConnectionsApi.swift in Sources */,
+				5154EAC42AFEF65F007C24B2 /* ConnectionsAPI.swift in Sources */,
 				51F0C8692DA49EA40095F609 /* Tile.swift in Sources */,
 				511E55332B05DB7C003743F5 /* Clipboard.swift in Sources */,
 				5136EE692B1EEF71004BFCAC /* Color.swift in Sources */,
