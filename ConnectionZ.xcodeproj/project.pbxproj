@@ -428,7 +428,7 @@
 				CODE_SIGN_ENTITLEMENTS = ConnectionZ/ConnectionZ.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 24;
 				DEVELOPMENT_ASSET_PATHS = "\"ConnectionZ/Preview Content\"";
 				DEVELOPMENT_TEAM = AFD89X85F4;
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -469,7 +469,7 @@
 				CODE_SIGN_ENTITLEMENTS = ConnectionZ/ConnectionZ.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 24;
 				DEVELOPMENT_ASSET_PATHS = "\"ConnectionZ/Preview Content\"";
 				DEVELOPMENT_TEAM = AFD89X85F4;
 				ENABLE_HARDENED_RUNTIME = NO;
