@@ -26,6 +26,7 @@
 		51D1B2F82B0F04E40033BD25 /* GameGroupingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51D1B2F72B0F04E40033BD25 /* GameGroupingView.swift */; };
 		51E549D32BA660B300A43D10 /* ConnectionZTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51E549D22BA660B300A43D10 /* ConnectionZTests.swift */; };
 		51F0C8692DA49EA40095F609 /* Tile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51F0C8682DA49EA40095F609 /* Tile.swift */; };
+		C011EC710000000000000003 /* NavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C011EC710000000000000001; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -36,6 +37,7 @@
 			remoteGlobalIDString = 512C381E2AFCA51E0072D104;
 			remoteInfo = ConnectionZ;
 		};
+		C011EC71000000000000000B = {isa = PBXContainerItemProxy; containerPortal = 512C38172AFCA51E0072D104; proxyType = 1; remoteGlobalIDString = 512C381E2AFCA51E0072D104; remoteInfo = ConnectionZ; };
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
@@ -60,6 +62,8 @@
 		51E549D02BA660B300A43D10 /* ConnectionZTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ConnectionZTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		51E549D22BA660B300A43D10 /* ConnectionZTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionZTests.swift; sourceTree = "<group>"; };
 		51F0C8682DA49EA40095F609 /* Tile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tile.swift; sourceTree = "<group>"; };
+		C011EC710000000000000001 /* NavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionZUITests/NavigationTests.swift; sourceTree = SOURCE_ROOT; };
+		C011EC710000000000000002 /* ConnectionZUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ConnectionZUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -78,6 +82,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C011EC710000000000000006 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -86,7 +91,7 @@
 			children = (
 				512C38212AFCA51E0072D104 /* ConnectionZ */,
 				51E549D12BA660B300A43D10 /* ConnectionZTests */,
-				512C38202AFCA51E0072D104 /* Products */,
+				C011EC710000000000000001 /* NavigationTests.swift */,				512C38202AFCA51E0072D104 /* Products */,
 				518F31F12EA46BDF006AD542 /* ConnectionZLiquidGlass.icon */,
 			);
 			sourceTree = "<group>";
@@ -96,6 +101,7 @@
 			children = (
 				512C381F2AFCA51E0072D104 /* ConnectionZ.app */,
 				51E549D02BA660B300A43D10 /* ConnectionZTests.xctest */,
+				C011EC710000000000000002 /* ConnectionZUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -181,6 +187,17 @@
 			productReference = 51E549D02BA660B300A43D10 /* ConnectionZTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		C011EC710000000000000004 /* ConnectionZUITests */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = C011EC710000000000000008;
+            buildPhases = (C011EC710000000000000005, C011EC710000000000000006, C011EC710000000000000007);
+            buildRules = ();
+            dependencies = (C011EC71000000000000000C);
+            name = ConnectionZUITests;
+            productName = ConnectionZUITests;
+            productReference = C011EC710000000000000002;
+            productType = "com.apple.product-type.bundle.ui-testing";
+        };
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -216,6 +233,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				C011EC710000000000000004 /* ConnectionZUITests */,
 				512C381E2AFCA51E0072D104 /* ConnectionZ */,
 				51E549CF2BA660B300A43D10 /* ConnectionZTests */,
 			);
@@ -240,6 +258,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C011EC710000000000000007 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -272,6 +291,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C011EC710000000000000005 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (C011EC710000000000000003,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -280,6 +300,7 @@
 			target = 512C381E2AFCA51E0072D104 /* ConnectionZ */;
 			targetProxy = 51E549D42BA660B300A43D10 /* PBXContainerItemProxy */;
 		};
+		C011EC71000000000000000C = {isa = PBXTargetDependency; target = 512C381E2AFCA51E0072D104; targetProxy = C011EC71000000000000000B; };
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -519,6 +540,40 @@
 			};
 			name = Release;
 		};
+		C011EC710000000000000009 /* Debug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CODE_SIGN_STYLE = Automatic;
+                DEVELOPMENT_TEAM = AFD89X85F4;
+                GENERATE_INFOPLIST_FILE = YES;
+                IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+                PRODUCT_BUNDLE_IDENTIFIER = com.bebopbeluga.ConnectionZUITests;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SDKROOT = iphoneos;
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+                TEST_TARGET_NAME = ConnectionZ;
+            };
+            name = Debug;
+        };
+		C011EC71000000000000000A /* Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CODE_SIGN_STYLE = Automatic;
+                DEVELOPMENT_TEAM = AFD89X85F4;
+                GENERATE_INFOPLIST_FILE = YES;
+                IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+                PRODUCT_BUNDLE_IDENTIFIER = com.bebopbeluga.ConnectionZUITests;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SDKROOT = iphoneos;
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+                TEST_TARGET_NAME = ConnectionZ;
+            };
+            name = Release;
+        };
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -549,6 +604,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		C011EC710000000000000008 = {isa = XCConfigurationList; buildConfigurations = (C011EC710000000000000009, C011EC71000000000000000A); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */

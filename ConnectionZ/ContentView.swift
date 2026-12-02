@@ -18,12 +18,14 @@ extension Array where Element: Game {
 }
 
 struct ContentView: View {
-	@State private var preferredCompactColumn: NavigationSplitViewColumn = .sidebar
+	@State private var navigationPath: [String] = []
+#if os(iOS)
+	@Environment(\.horizontalSizeClass) private var horizontalSizeClass
+#endif
 	@State private var isLoading = false
 	@State private var downloadError: String?
 	@State private var showRedownloadAlert = false
 	@State private var forceRedownloadDate: String?
-	@Environment(\.colorScheme) private var colorScheme
 	@SceneStorage("ContentView.selectedDate") private var selectedDate: String?
 	@Environment(\.modelContext) private var modelContext
 	@Query(sort: \Game.date) private var persistedGames: [Game]
@@ -57,7 +59,7 @@ struct ContentView: View {
 
 	private func selectGame(_ date: String) {
 		selectedDate = date
-		preferredCompactColumn = .detail
+		if usesNavigationStack { navigationPath = [date] }
 	}
 
 	private func confirmRedownload(_ date: String) {
@@ -100,80 +102,108 @@ struct ContentView: View {
 		return dates.reversed()
 	}
 	
-	var body: some View {
-		NavigationSplitView(preferredCompactColumn: $preferredCompactColumn) {
-			List {
-				Section(header: Text("Current")) {
-					gameButton("Today's Game", date: Date().iso8601())
-					gameButton("Yesterday's Game", date: Date().add(days: -1).iso8601())
-				}
-				GameGroupingView(sectionName: "In Progress", dates: persistedGames.filter(\.isInProgress).map(\.date), onSelect: selectGame, onRedownload: confirmRedownload)
-				GameGroupingView(sectionName: "Streak Repair", dates: streakRepairDates.map { $0.iso8601() }, onSelect: selectGame, onRedownload: confirmRedownload)
-				GameGroupingView(sectionName: "Completed", dates: persistedGames.filter(\.isComplete).map(\.date).reversed(), startCollapsed: true, onSelect: selectGame, onRedownload: confirmRedownload)
-				GameGroupingView(
-					sectionName: "Archive",
-					dates: Array(DateSequence(startDate: Date().snapToDay())).map { $0.iso8601() },
-					startCollapsed: true,
-					onSelect: selectGame,
-					onRedownload: confirmRedownload
-				)
-				Section(header: Text("Stats")) {
-					gameButton("View Stats", date: "stats")
-				}
-			}.navigationTitle("ConnectionZ")
-				.refreshable {
-					if let date = selectedDate {
-						await downloadGame(on: date)
-					}
-				}
-		} detail: {
-			if selectedDate == "stats" {
-				StatsView()
-					.navigationTitle("Stats")
-			} else
-			if let game = persistedGames.by(date: selectedDate) {
-				GameView(game: game)
-					.id(game.date)
-					.navigationTitle(game.name)
+	private var usesNavigationStack: Bool {
 #if os(iOS)
-					.navigationBarTitleDisplayMode(.inline)
+		horizontalSizeClass == .compact
+#else
+		false
 #endif
-					.toolbar {
-						ToolbarItem(placement: .secondaryAction) {
-							Button("Redownload Puzzle") {
-								forceRedownloadDate = selectedDate
-								showRedownloadAlert = true
-							}
-						}
-					}
-			} else if let date = selectedDate {
-				VStack(spacing: 16) {
-					if isLoading {
-						ProgressView("Loading puzzle…")
-					} else if let downloadError {
-						Text("Couldn’t load puzzle")
-							.font(.headline)
-						Text(downloadError)
-							.multilineTextAlignment(.center)
-						Button("Retry") {
-							Task { await downloadGame(on: date) }
-						}
-					}
-				}
-				.padding()
-				// This task belongs to the visible detail, including in compact iPhone navigation.
-				.task(id: date) {
+	}
+
+	private var sidebar: some View {
+		List {
+			Section(header: Text("Current")) {
+				gameButton("Today's Game", date: Date().iso8601())
+				gameButton("Yesterday's Game", date: Date().add(days: -1).iso8601())
+			}
+			GameGroupingView(sectionName: "In Progress", dates: persistedGames.filter(\.isInProgress).map(\.date), onSelect: selectGame, onRedownload: confirmRedownload)
+			GameGroupingView(sectionName: "Streak Repair", dates: streakRepairDates.map { $0.iso8601() }, onSelect: selectGame, onRedownload: confirmRedownload)
+			GameGroupingView(sectionName: "Completed", dates: persistedGames.filter(\.isComplete).map(\.date).reversed(), startCollapsed: true, onSelect: selectGame, onRedownload: confirmRedownload)
+			GameGroupingView(
+				sectionName: "Archive",
+				dates: Array(DateSequence(startDate: Date().snapToDay())).map { $0.iso8601() },
+				startCollapsed: true,
+				onSelect: selectGame,
+				onRedownload: confirmRedownload
+			)
+			Section(header: Text("Stats")) {
+				gameButton("View Stats", date: "stats")
+			}
+		}.navigationTitle("ConnectionZ")
+			.refreshable {
+				if let date = selectedDate {
 					await downloadGame(on: date)
 				}
+			}
+	}
+
+	@ViewBuilder
+	private func detail(for date: String?) -> some View {
+		if date == "stats" {
+			StatsView()
+				.navigationTitle("Stats")
+		} else
+		if let game = persistedGames.by(date: date) {
+			GameView(game: game)
+				.id(game.date)
+				.navigationTitle(game.name)
+#if os(iOS)
+				.navigationBarTitleDisplayMode(.inline)
+#endif
+				.toolbar {
+					ToolbarItem(placement: .secondaryAction) {
+						Button("Redownload Puzzle") {
+							forceRedownloadDate = date
+							showRedownloadAlert = true
+						}
+					}
+				}
+		} else if let date {
+			VStack(spacing: 16) {
+				if isLoading {
+					ProgressView("Loading puzzle…")
+				} else if let downloadError {
+					Text("Couldn’t load puzzle")
+						.font(.headline)
+					Text(downloadError)
+						.multilineTextAlignment(.center)
+					Button("Retry") {
+						Task { await downloadGame(on: date) }
+					}
+				}
+			}
+			.padding()
+			// This task belongs to the visible detail, including in compact iPhone navigation.
+			.task(id: date) {
+				await downloadGame(on: date)
+			}
+		} else {
+			Text("Select a game")
+		}
+	}
+
+	var body: some View {
+		SwiftUI.Group {
+			if usesNavigationStack {
+				NavigationStack(path: $navigationPath) {
+					sidebar
+						.navigationDestination(for: String.self) { date in
+							detail(for: date)
+						}
+				}
 			} else {
-				Text("Select a game")
+				NavigationSplitView {
+					sidebar
+				} detail: {
+					detail(for: selectedDate)
+				}
 			}
 		}
 		.alert("Redownload Puzzle", isPresented: $showRedownloadAlert) {
 			Button("Cancel", role: .cancel) {}
 			Button("Redownload", role: .destructive) {
 				if let date = forceRedownloadDate {
-					selectedDate = date
+					selectGame(date)
 					Task {
 						await downloadGame(on: date, forceRedownload: true)
 					}
