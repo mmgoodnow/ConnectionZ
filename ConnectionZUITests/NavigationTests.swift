@@ -7,8 +7,17 @@ final class NavigationTests: XCTestCase {
     app.launch()
 
     // A restored detail may be open at launch. Return to the puzzle list first.
-    if !app.buttons["Today's Game"].isHittable {
+    if !app.navigationBars["ConnectionZ"].waitForExistence(timeout: 2) {
       app.navigationBars.buttons.element(boundBy: 0).tap()
+    }
+    // Hide potentially long personal history sections before looking for Stats.
+    for title in ["In Progress", "Streak Repair"] {
+      let header = app.buttons[title]
+      if header.exists && header.isHittable {
+        header.tap()
+      } else if app.staticTexts[title].exists && app.staticTexts[title].isHittable {
+        app.staticTexts[title].tap()
+      }
     }
     for _ in 0..<2 {
       open("Today's Game", in: app)

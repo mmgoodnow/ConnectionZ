@@ -129,7 +129,9 @@ struct ContentView: View {
 			Section(header: Text("Stats")) {
 				gameButton("View Stats", date: "stats")
 			}
-		}.navigationTitle("ConnectionZ")
+		}
+		.listStyle(.sidebar)
+		.navigationTitle("ConnectionZ")
 			.refreshable {
 				if let date = selectedDate {
 					await downloadGame(on: date)
@@ -137,49 +139,53 @@ struct ContentView: View {
 			}
 	}
 
-	@ViewBuilder
 	private func detail(for date: String?) -> some View {
-		if date == "stats" {
-			StatsView()
-				.navigationTitle("Stats")
-		} else
-		if let game = persistedGames.by(date: date) {
-			GameView(game: game)
-				.id(game.date)
-				.navigationTitle(game.name)
-#if os(iOS)
-				.navigationBarTitleDisplayMode(.inline)
-#endif
-				.toolbar {
-					ToolbarItem(placement: .secondaryAction) {
-						Button("Redownload Puzzle") {
-							forceRedownloadDate = date
-							showRedownloadAlert = true
+		SwiftUI.Group {
+			if date == "stats" {
+				StatsView()
+			} else if let game = persistedGames.by(date: date) {
+				GameView(game: game)
+					.id(game.date)
+			} else if let date {
+				VStack(spacing: 16) {
+					if isLoading {
+						ProgressView("Loading puzzle…")
+					} else if let downloadError {
+						Text("Couldn’t load puzzle")
+							.font(.headline)
+						Text(downloadError)
+							.multilineTextAlignment(.center)
+						Button("Retry") {
+							Task { await downloadGame(on: date) }
 						}
 					}
 				}
-		} else if let date {
-			VStack(spacing: 16) {
-				if isLoading {
-					ProgressView("Loading puzzle…")
-				} else if let downloadError {
-					Text("Couldn’t load puzzle")
-						.font(.headline)
-					Text(downloadError)
-						.multilineTextAlignment(.center)
-					Button("Retry") {
-						Task { await downloadGame(on: date) }
-					}
+				.padding()
+				.task(id: date) {
+					await downloadGame(on: date)
+				}
+			} else {
+				Text("Select a game")
+			}
+		}
+		.navigationTitle(detailTitle(for: date))
+#if os(iOS)
+		.navigationBarTitleDisplayMode(date == "stats" ? .automatic : .inline)
+#endif
+		.toolbar {
+			if let date, date != "stats" {
+				ToolbarItem(placement: .secondaryAction) {
+					Button("Redownload Puzzle") { confirmRedownload(date) }
+						.disabled(isLoading || persistedGames.by(date: date) == nil)
 				}
 			}
-			.padding()
-			// This task belongs to the visible detail, including in compact iPhone navigation.
-			.task(id: date) {
-				await downloadGame(on: date)
-			}
-		} else {
-			Text("Select a game")
 		}
+	}
+
+	private func detailTitle(for date: String?) -> String {
+		guard let date else { return "ConnectionZ" }
+		if date == "stats" { return "Stats" }
+		return "Puzzle #\(Game.puzzleNumber(for: Date(iso8601: date)))"
 	}
 
 	var body: some View {
