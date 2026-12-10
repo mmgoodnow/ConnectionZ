@@ -16,6 +16,28 @@ final class ConnectionZTests: XCTestCase {
       XCTAssertEqual(y, 274)
     }
 
+    func testSidebarSectionsKeepStreakRepairInDateOrder() {
+      let sections = SidebarSections(games: [
+        SidebarGame(date: "2026-12-05", isComplete: true, isInProgress: false),
+        SidebarGame(date: "2026-12-06", isComplete: false, isInProgress: true),
+        SidebarGame(date: "2026-12-07", isComplete: true, isInProgress: false),
+        SidebarGame(date: "2026-12-08", isComplete: false, isInProgress: false)
+      ], today: Date(iso8601: "2026-12-09"))
+      XCTAssertEqual(sections.inProgress, ["2026-12-06"])
+      XCTAssertEqual(sections.completed, ["2026-12-07", "2026-12-05"])
+      XCTAssertEqual(sections.streakRepair, ["2026-12-06", "2026-12-08", "2026-12-09"])
+      XCTAssertEqual(sections.archive.first, "2026-12-09")
+      XCTAssertEqual(sections.archive.last, "2023-06-12")
+    }
+
+    func testSidebarHasNoStreakRepairBeforeFirstCompletion() {
+      let sections = SidebarSections(games: [
+        SidebarGame(date: "2026-12-08", isComplete: false, isInProgress: true)
+      ], today: Date(iso8601: "2026-12-09"))
+      XCTAssertTrue(sections.streakRepair.isEmpty)
+      XCTAssertEqual(sections.inProgress, ["2026-12-08"])
+    }
+
     private func session(status: Int = 200, body: Data) -> URLSession {
       PuzzleURLProtocol.status = status
       PuzzleURLProtocol.body = body

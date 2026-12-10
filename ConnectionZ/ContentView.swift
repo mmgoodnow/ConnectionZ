@@ -67,41 +67,6 @@ struct ContentView: View {
 		showRedownloadAlert = true
 	}
 
-	private func gameButton(_ title: String, date: String) -> some View {
-		Button { selectGame(date) } label: {
-			Text(title)
-				.frame(maxWidth: .infinity, alignment: .leading)
-				.contentShape(Rectangle())
-		}
-		.buttonStyle(.plain)
-		.contextMenu {
-			if date != "stats" {
-				Button("Redownload Puzzle") { confirmRedownload(date) }
-			}
-		}
-	}
-
-	var streakRepairDates: [Date] {
-		guard let firstCompletedGame = persistedGames.first(where: \.isComplete) else {
-			return []
-		}
-		
-		let firstDate = Date(iso8601: firstCompletedGame.date)
-		var dates = [Date]()
-		for date in DateSequence(startDate: Date().snapToDay()) {
-			if (date <= firstDate) {
-				break;
-			}
-			if let persistedGame = persistedGames.by(date: date.iso8601()) {
-				if (persistedGame.isComplete) {
-					continue;
-				}
-			}
-			dates.append(date)
-		}
-		return dates.reversed()
-	}
-	
 	private var usesNavigationStack: Bool {
 #if os(iOS)
 		horizontalSizeClass == .compact
@@ -111,27 +76,8 @@ struct ContentView: View {
 	}
 
 	private var sidebar: some View {
-		List {
-			Section(header: Text("Current")) {
-				gameButton("Today's Game", date: Date().iso8601())
-				gameButton("Yesterday's Game", date: Date().add(days: -1).iso8601())
-			}
-			GameGroupingView(sectionName: "In Progress", dates: persistedGames.filter(\.isInProgress).map(\.date), onSelect: selectGame, onRedownload: confirmRedownload)
-			GameGroupingView(sectionName: "Streak Repair", dates: streakRepairDates.map { $0.iso8601() }, onSelect: selectGame, onRedownload: confirmRedownload)
-			GameGroupingView(sectionName: "Completed", dates: persistedGames.filter(\.isComplete).map(\.date).reversed(), startCollapsed: true, onSelect: selectGame, onRedownload: confirmRedownload)
-			GameGroupingView(
-				sectionName: "Archive",
-				dates: Array(DateSequence(startDate: Date().snapToDay())).map { $0.iso8601() },
-				startCollapsed: true,
-				onSelect: selectGame,
-				onRedownload: confirmRedownload
-			)
-			Section(header: Text("Stats")) {
-				gameButton("View Stats", date: "stats")
-			}
-		}
-		.listStyle(.sidebar)
-		.navigationTitle("ConnectionZ")
+		GameSidebar(onSelect: selectGame, onRedownload: confirmRedownload)
+			.navigationTitle("ConnectionZ")
 			.refreshable {
 				if let date = selectedDate {
 					await downloadGame(on: date)

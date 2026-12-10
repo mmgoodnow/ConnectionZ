@@ -142,6 +142,7 @@ struct GameView: View {
   ]
   var game: Game
   @Environment(\.modelContext) private var context
+  @Environment(\.scenePhase) private var scenePhase
   @State var selected = Set<String>()
   @State var shouldShowConfirmationDialog = false
   @State var attempts: Int = 0
@@ -234,7 +235,6 @@ struct GameView: View {
               selected.count == 4 ?
                 game.guess(words: selected) :
                 game.guess(row: 0..<4)
-			  try? context.save()
               switch guessResult {
               case .alreadyGuessed:
                 Toast.alreadyGuessed()
@@ -245,6 +245,8 @@ struct GameView: View {
               case .incorrect:
                 self.attempts += 2
               }
+            } completion: {
+              saveProgress()
             }
           }.buttonStyle(.bordered)
           Spacer()
@@ -253,6 +255,19 @@ struct GameView: View {
       .padding(.top)
     }
     .padding()
+    .onDisappear { saveProgress() }
+    .onChange(of: scenePhase) { _, phase in
+      if phase != .active { saveProgress() }
+    }
+  }
+
+  private func saveProgress() {
+    guard context.hasChanges else { return }
+    do {
+      try context.save()
+    } catch {
+      print("Error saving puzzle progress: \(error)")
+    }
   }
 }
 
